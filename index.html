@@ -7,112 +7,247 @@
 <style>
   :root {
     color-scheme: light dark;
-    --bg: #eef2ee;
-    --card: #ffffff;
-    --text: #1d2a22;
-    --muted: #5f6d64;
-    --line: #dce3dd;
-    --accent: #1f7a4d;
-    --on-accent: #ffffff;
-    --danger: #b3372b;
+    --page: #ffd43b;
+    --ink: #17205c;
+    --line: rgb(23 32 92 / 0.22);
+    --field: #ffffff;
+    --action: #2340c7;
+    --on-action: #ffffff;
+    --danger: #9c140d;
+    --basket: #2340c7;
+    --basket-rim: #17309f;
+    --on-basket: #ffffff;
+    --basket-line: rgb(255 255 255 / 0.28);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #131a16;
-      --card: #1c2520;
-      --text: #e6ede8;
-      --muted: #9aa9a0;
-      --line: #313d36;
-      --accent: #5cc48f;
-      --on-accent: #10201a;
-      --danger: #f08a7e;
+      --page: #10163a;
+      --ink: #ffe27a;
+      --line: rgb(255 226 122 / 0.24);
+      --field: #1a2250;
+      --action: #ffd43b;
+      --on-action: #17205c;
+      --danger: #ffa598;
+      --basket: #2d49d8;
+      --basket-rim: #4a66f0;
     }
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    padding: 48px 16px;
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
     line-height: 1.5;
+    word-break: keep-all;
   }
   main {
-    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    max-width: 560px;
+    min-height: 100vh;
+    min-height: 100dvh;
     margin: 0 auto;
-    padding: 24px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
+    padding: 32px 20px 28px;
   }
-  h1 { margin: 0; font-size: 1.6rem; }
-  #status { margin: 4px 0 20px; color: var(--muted); }
+  h1 { margin: 0; font-size: 1.125rem; font-weight: 700; }
+  #status {
+    margin: 4px 0 28px;
+    font-size: clamp(2.25rem, 10vw, 4rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { opacity: 0.6; cursor: default; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
   form { display: flex; gap: 8px; }
-  input[type="text"] {
+  #name {
     flex: 1;
     min-width: 0;
-    padding: 10px 12px;
+    height: 56px;
+    padding: 0 16px;
     font: inherit;
+    font-size: 1.125rem;
     color: inherit;
-    background: transparent;
-    border: 1px solid var(--muted);
-    border-radius: 8px;
+    background: var(--field);
+    border: 2px solid var(--ink);
+    border-radius: 6px;
   }
-  button { font: inherit; cursor: pointer; border-radius: 8px; }
+  #name::placeholder { color: inherit; opacity: 0.7; }
   #add {
-    padding: 10px 18px;
+    flex: none;
+    height: 56px;
+    padding: 0 24px;
     border: 0;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600;
+    border-radius: 6px;
+    background: var(--action);
+    color: var(--on-action);
+    font-size: 1.125rem;
+    font-weight: 700;
   }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  ul { margin: 16px 0 0; padding: 0; list-style: none; }
+  #add:focus-visible { outline-color: var(--ink); }
+  #error { margin: 12px 0 0; color: var(--danger); font-weight: 700; }
+
+  ul { margin: 0; padding: 0; list-style: none; }
+  #list { margin-top: 16px; }
   li {
     display: flex;
     align-items: center;
     gap: 8px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 2px solid var(--line);
   }
   li label {
     flex: 1;
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
+    min-height: 60px;
     padding: 12px 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.35;
     cursor: pointer;
   }
-  li input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
   li span { min-width: 0; overflow-wrap: anywhere; }
-  li.checked span { color: var(--muted); text-decoration: line-through; }
+  li input {
+    appearance: none;
+    flex: none;
+    display: grid;
+    place-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    color: inherit;
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    cursor: inherit;
+  }
+  li input:disabled { opacity: 0.5; }
+  li input:checked { background: var(--on-basket); border-color: var(--on-basket); }
+  li input:checked::before {
+    content: "";
+    width: 8px;
+    height: 14px;
+    margin-top: -3px;
+    border: solid var(--basket);
+    border-width: 0 3px 3px 0;
+    transform: rotate(45deg);
+  }
   .delete {
     flex: none;
-    padding: 6px 10px;
+    min-width: 48px;
+    min-height: 44px;
+    padding: 0 8px;
     border: 0;
+    border-radius: 6px;
     background: transparent;
-    color: var(--danger);
   }
-  button:disabled { opacity: 0.6; cursor: default; }
-  .delete:hover { text-decoration: underline; }
-  #empty { margin: 28px 0 12px; text-align: center; color: var(--muted); }
-  #error { margin: 12px 0 0; color: var(--danger); }
+  .delete:hover { text-decoration: underline; text-underline-offset: 4px; }
+  #empty { margin: 24px 0 0; font-size: 1.125rem; }
+
+  /* 장바구니: 손잡이, 테두리, 아래로 좁아지는 몸통 */
+  #basket {
+    position: relative;
+    margin-top: auto;
+    padding-top: 52px;
+    color: var(--on-basket);
+  }
+  #basket::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 22%;
+    right: 22%;
+    height: 60px;
+    border: 10px solid var(--basket-rim);
+    border-bottom: 0;
+    border-radius: 28px 28px 0 0;
+  }
+  #basket h2 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    padding: 12px 24px;
+    background: var(--basket-rim);
+    border-radius: 10px;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .basket-body {
+    position: relative;
+    min-height: 210px;
+    padding: 8px 36px 84px;
+  }
+  .basket-body::before {
+    content: "";
+    position: absolute;
+    inset: -8px 8px 0;
+    background: var(--basket);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 20px 100%);
+  }
+  .basket-body::after {
+    content: "";
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    bottom: 22px;
+    height: 40px;
+    background: linear-gradient(90deg, transparent 10px, var(--page) 10px 20px, transparent 20px) 0 0 / 30px 100% round;
+  }
+  .basket-body > * { position: relative; }
+  #basket li { border-color: var(--basket-line); }
+  #basket li label { min-height: 52px; padding: 8px 0; font-size: 1.125rem; }
+  #basket-empty { margin: 0; padding: 20px 0; }
+
   [hidden] { display: none !important; }
+
+  @media (min-width: 860px) {
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 72px;
+      max-width: 1080px;
+      padding: 72px 32px;
+    }
+    #basket { position: sticky; top: 40px; margin-top: 0; }
+    .basket-body { min-height: 340px; }
+  }
+  @media (forced-colors: active) {
+    li input { appearance: auto; }
+    li input:checked::before { content: none; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>쇼핑 리스트</h1>
-  <p id="status" aria-live="polite">목록을 불러오는 중입니다</p>
+  <div>
+    <h1>쇼핑 리스트</h1>
+    <p id="status" aria-live="polite">목록을 불러오고 있어요</p>
 
-  <form id="form">
-    <input type="text" id="name" aria-label="추가할 아이템" placeholder="예: 우유 2개" maxlength="100" autocomplete="off" autofocus>
-    <button type="submit" id="add">추가</button>
-  </form>
-  <p id="error" role="alert" hidden></p>
+    <form id="form">
+      <input type="text" id="name" aria-label="추가할 아이템" placeholder="예: 우유 2개" maxlength="100" autocomplete="off" autofocus>
+      <button type="submit" id="add">추가</button>
+    </form>
+    <p id="error" role="alert" hidden></p>
 
-  <ul id="list"></ul>
-  <p id="empty" hidden>아직 살 것이 없습니다. 위에서 추가해 보세요.</p>
+    <ul id="list" aria-label="살 것"></ul>
+    <p id="empty" hidden>살 것을 위에 적어 추가해 보세요.</p>
+  </div>
+
+  <section id="basket" aria-labelledby="basket-title">
+    <h2 id="basket-title">장바구니</h2>
+    <div class="basket-body">
+      <ul id="basket-list" aria-labelledby="basket-title"></ul>
+      <p id="basket-empty" hidden>목록에서 체크하면 여기에 담겨요.</p>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -125,6 +260,9 @@
   const form = document.getElementById('form');
   const nameInput = document.getElementById('name');
   const list = document.getElementById('list');
+  const basketList = document.getElementById('basket-list');
+  const basketTitle = document.getElementById('basket-title');
+  const basketEmpty = document.getElementById('basket-empty');
   const statusText = document.getElementById('status');
   const emptyText = document.getElementById('empty');
   const errorText = document.getElementById('error');
@@ -211,8 +349,8 @@
         finishBusy();
       }
     } catch {
-      if (!loaded) statusText.textContent = '목록을 불러오지 못했습니다';
-      showError('목록을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.');
+      if (!loaded) statusText.textContent = '목록을 불러오지 못했어요';
+      showError('목록을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');
     }
   }
 
@@ -233,7 +371,7 @@
       showError('');
       return true;
     } catch {
-      showError('변경 내용을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      showError('저장하지 못했어요. 다시 눌러 주세요.');
       return false;
     } finally {
       pending--;
@@ -243,15 +381,37 @@
 
   function updateSummary() {
     const left = items.filter(item => !item.checked).length;
+    const inBasket = items.length - left;
     statusText.textContent = items.length === 0
-      ? '목록이 비어 있습니다'
-      : left === 0 ? '모두 담았습니다' : `전체 ${items.length}개 중 ${left}개 남음`;
+      ? '목록이 비어 있어요'
+      : left === 0 ? '모두 담았어요' : `${left}개 남았어요`;
+    basketTitle.textContent = inBasket === 0 ? '장바구니' : `장바구니에 ${inBasket}개`;
+    basketEmpty.hidden = inBasket > 0;
     emptyText.hidden = items.length > 0;
+  }
+
+  // 체크 여부에 맞는 목록에서 원래 순서대로 자리를 찾아 넣는다
+  function placeRow(item, row) {
+    const target = item.checked ? basketList : list;
+    const order = new Map(items.map((other, index) => [other.id, index]));
+    const next = [...target.children].find(other =>
+      other !== row && order.get(other.dataset.id) > order.get(item.id));
+    target.insertBefore(row, next || null);
+  }
+
+  // 행이 이전 위치에서 새 위치로 옮겨 가는 모습을 보여 준다
+  function animateMove(row, from) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = row.getBoundingClientRect();
+    row.animate([
+      { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`, color: getComputedStyle(document.body).color },
+      { transform: 'none' }
+    ], { duration: 380, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' });
   }
 
   function createRow(item) {
     const row = document.createElement('li');
-    row.classList.toggle('checked', item.checked);
+    row.dataset.id = item.id;
 
     const label = document.createElement('label');
     const checkbox = document.createElement('input');
@@ -263,9 +423,14 @@
       if (await change('PATCH', `?id=eq.${item.id}`, { checked })) item.checked = checked;
       checkbox.checked = item.checked;
       checkbox.disabled = false;
-      if (document.activeElement === document.body) checkbox.focus();
-      row.classList.toggle('checked', item.checked);
-      updateSummary();
+      if (!row.isConnected) return; // 저장하는 사이에 삭제된 항목
+      if (item.checked === checked) {
+        const from = row.getBoundingClientRect();
+        placeRow(item, row);
+        updateSummary();
+        animateMove(row, from);
+      }
+      if (document.activeElement === document.body) checkbox.focus({ preventScroll: true });
     });
 
     // textContent를 써서 입력값이 HTML로 해석되지 않게 한다
@@ -295,7 +460,8 @@
   }
 
   function render() {
-    list.replaceChildren(...items.map(createRow));
+    list.replaceChildren(...items.filter(item => !item.checked).map(createRow));
+    basketList.replaceChildren(...items.filter(item => item.checked).map(createRow));
     updateSummary();
   }
 
@@ -320,7 +486,7 @@
       // 실패하면 입력한 내용을 되돌리고, 새로 입력 중이면 문구로 알려 준다
       submitWhenReady = false;
       if (!nameInput.value) nameInput.value = name;
-      showError(`'${name}' 항목을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.`);
+      showError(`'${name}' 항목을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.`);
     }
     finishBusy();
   });
